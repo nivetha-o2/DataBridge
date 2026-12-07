@@ -2,3 +2,7 @@ id,name,email
 101,Priya,priya@example.com
 102,Arun,arun@example.com
 103,Meera,
+104,,kumar@example.com
+105,Ravi,invalidemail
+,Divya,divya@example.com
+106,,
