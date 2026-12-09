@@ -1,0 +1,106 @@
+<header class="navbar">
+    <strong>DataBridge</strong>
+    <span>Import workspace</span>
+</header>
+
+<main class="container">
+
+    <h1>Import dataset</h1>
+    <p>Upload, preview and validate your data.</p>
+
+    <section class="upload-box">
+        <h3>Upload your CSV file</h3>
+        <p>CSV format · Maximum 1 MB</p>
+
+        <input
+            type="file"
+            accept=".csv"
+            [disabled]="loading()"
+            (change)="onFileSelected($event)"
+        />
+
+        <p>{{ fileName() }}</p>
+    </section>
+
+    @if (loading()) {
+        <p>Processing your file...</p>
+    }
+
+    @if (errorMessage()) {
+        <p class="invalid">{{ errorMessage() }}</p>
+    }
+
+    @if (result(); as data) {
+
+        <section class="stats">
+
+            <div class="stat">
+                <span>Total records</span>
+                <h2>{{ data.totalRecords }}</h2>
+            </div>
+
+            <div class="stat valid">
+                <span>Valid records</span>
+                <h2>{{ data.validation.validRecords }}</h2>
+            </div>
+
+            <div class="stat invalid">
+                <span>Invalid records</span>
+                <h2>{{ data.validation.invalidRecords }}</h2>
+            </div>
+
+        </section>
+
+        <h2>Data preview</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        @for (header of data.headers; track $index) {
+                            <th>{{ header }}</th>
+                        }
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (row of data.preview; track $index;
+                          let rowIndex = $index) {
+                        <tr>
+                            @for (cell of row; track $index) {
+                                <td>{{ cell || '—' }}</td>
+                            }
+
+                            <td
+                                [class.invalid]="isInvalid(rowIndex + 1)"
+                                [class.valid]="!isInvalid(rowIndex + 1)"
+                            >
+                                {{ isInvalid(rowIndex + 1)
+                                    ? 'Invalid'
+                                    : 'Valid' }}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (data.validation.invalidRecords > 0) {
+
+            <section class="errors">
+                <h3>Validation errors</h3>
+
+                @for (
+                    row of data.validation.invalidRows;
+                    track row.recordNumber
+                ) {
+                    <p>
+                        Record {{ row.recordNumber }}:
+                        {{ row.errors.join(', ') }}
+                    </p>
+                }
+            </section>
+        }
+    }
+</main>
