@@ -94,3 +94,46 @@ th {
 body {
     margin: 0;
 }
+
+.mapping-section {
+    background: white;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin: 24px 0;
+}
+
+.mapping-row {
+    display: grid;
+    grid-template-columns: 100px 30px 1fr;
+    align-items: center;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.mapping-row label {
+    font-weight: 600;
+}
+
+select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    min-width: 0;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}

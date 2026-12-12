@@ -6,7 +6,7 @@
 <main class="container">
 
     <h1>Import dataset</h1>
-    <p>Upload, preview and validate your data.</p>
+    <p>Upload, map and validate your data.</p>
 
     <section class="upload-box">
         <h3>Upload your CSV file</h3>
@@ -30,6 +30,55 @@
         <p class="invalid">{{ errorMessage() }}</p>
     }
 
+    @if (sourcePreview(); as source) {
+
+        <section class="mapping-section">
+
+            <h2>Field mapping</h2>
+            <p>Select a source column for each destination field.</p>
+
+            @for (field of targetFields; track field) {
+
+                <div class="mapping-row">
+
+                    <label [for]="'mapping-' + field">
+                        {{ field }}
+                    </label>
+
+                    <span>←</span>
+
+                    <select
+                        [id]="'mapping-' + field"
+                        [value]="mapping()[field]"
+                        [disabled]="loading()"
+                        (change)="updateMapping(field, $event)"
+                    >
+                        <option value="">Select source column</option>
+
+                        @for (header of source.headers; track header) {
+                            <option
+                                [value]="header"
+                                [selected]="mapping()[field] === header"
+                            >
+                                {{ header }}
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+            }
+
+            <button
+                [disabled]="!canApplyMapping() || loading()"
+                (click)="applyMapping()"
+            >
+                Apply mapping and validate
+            </button>
+
+        </section>
+    }
+
     @if (result(); as data) {
 
         <section class="stats">
@@ -39,19 +88,27 @@
                 <h2>{{ data.totalRecords }}</h2>
             </div>
 
-            <div class="stat valid">
-                <span>Valid records</span>
-                <h2>{{ data.validation.validRecords }}</h2>
-            </div>
+            @if (data.validation; as validation) {
 
-            <div class="stat invalid">
-                <span>Invalid records</span>
-                <h2>{{ data.validation.invalidRecords }}</h2>
-            </div>
+                <div class="stat valid">
+                    <span>Valid records</span>
+                    <h2>{{ validation.validRecords }}</h2>
+                </div>
+
+                <div class="stat invalid">
+                    <span>Invalid records</span>
+                    <h2>{{ validation.invalidRecords }}</h2>
+                </div>
+
+            }
 
         </section>
 
-        <h2>Data preview</h2>
+        <h2>
+            {{ data.validation
+                ? 'Mapped data preview'
+                : 'Source data preview' }}
+        </h2>
 
         <div class="table-wrapper">
             <table>
@@ -60,7 +117,10 @@
                         @for (header of data.headers; track $index) {
                             <th>{{ header }}</th>
                         }
-                        <th>Status</th>
+
+                        @if (data.validation) {
+                            <th>Status</th>
+                        }
                     </tr>
                 </thead>
 
@@ -72,35 +132,41 @@
                                 <td>{{ cell || '—' }}</td>
                             }
 
-                            <td
-                                [class.invalid]="isInvalid(rowIndex + 1)"
-                                [class.valid]="!isInvalid(rowIndex + 1)"
-                            >
-                                {{ isInvalid(rowIndex + 1)
-                                    ? 'Invalid'
-                                    : 'Valid' }}
-                            </td>
+                            @if (data.validation) {
+                                <td
+                                    [class.invalid]="isInvalid(rowIndex + 1)"
+                                    [class.valid]="!isInvalid(rowIndex + 1)"
+                                >
+                                    {{ isInvalid(rowIndex + 1)
+                                        ? 'Invalid' : 'Valid' }}
+                                </td>
+                            }
+
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
 
-        @if (data.validation.invalidRecords > 0) {
+        @if (data.validation; as validation) {
 
-            <section class="errors">
-                <h3>Validation errors</h3>
+            @if (validation.invalidRecords > 0) {
 
-                @for (
-                    row of data.validation.invalidRows;
-                    track row.recordNumber
-                ) {
-                    <p>
-                        Record {{ row.recordNumber }}:
-                        {{ row.errors.join(', ') }}
-                    </p>
-                }
-            </section>
+                <section class="errors">
+                    <h3>Validation errors</h3>
+
+                    @for (
+                        row of validation.invalidRows;
+                        track row.recordNumber
+                    ) {
+                        <p>
+                            Record {{ row.recordNumber }}:
+                            {{ row.errors.join(', ') }}
+                        </p>
+                    }
+                </section>
+
+            }
         }
     }
 </main>

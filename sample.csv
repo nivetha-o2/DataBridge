@@ -1,8 +1,6 @@
-id,name,email
-101,Priya,priya@example.com
-102,Arun,arun@example.com
-103,Meera,
-104,,kumar@example.com
-105,Ravi,invalidemail
-,Divya,divya@example.com
-106,,
+employee_id,full_name,email_address,department
+101,Priya,priya@example.com,Engineering
+102,Arun,arun@example.com,Finance
+103,Meera,,HR
+104,Kumar,invalidemail,Engineering
+105,Divya,divya@example.com,HR
